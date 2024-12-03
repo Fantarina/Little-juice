@@ -1,0 +1,12 @@
+{
+    "host": "localhost",
+    "port": 1883,
+    "topics": {
+      "publish": ["sensor/data"],
+      "subscribe": ["alerts/notifications"]
+    },
+    "auth": {
+      "anonymous": true
+    }
+  }
+  
