@@ -1,29 +1,63 @@
 
-# Justification technique - LITTLE JUICE
+# Justification Technique - LITTLE JUICE
 
-## Choix de Flutter pour l'application mobile
+## 1. Objectif
 
-### Avantages
-1. **Cross-platform** : Flutter permet de développer une seule base de code pour Android et iOS, bien que nous ciblions Android dans un premier temps.
-2. **Performance** : Flutter utilise le moteur Dart, compilé en natif, offrant des performances proches des applications natives.
-3. **Ergonomie** : L'écosystème Flutter inclut des widgets natifs et personnalisés, facilitant la création d'interfaces modernes et réactives.
-4. **Communauté Active** : Large base d'utilisateurs et nombreuses ressources disponibles.
-5. **Productivité** : Fonctionnalité de "hot reload" pour tester les modifications en temps réel.
-
-### Technologies associées
-- **Langage** : Dart, simple et puissant.
-- **IDE** : Visual Studio Code ou Android Studio avec extensions Flutter.
-- **Tests** : Support intégré pour les tests unitaires et UI.
-
-### Pourquoi ne pas choisir react native ?
-- Flutter offre une meilleure gestion des animations et des performances sur Android.
-- Le "bridge" de React Native peut introduire une latence supplémentaire.
-
-### Conclusion
-Flutter est idéal pour ce projet grâce à sa productivité, ses performances et sa flexibilité pour créer une application robuste et évolutive.
+Ce document présente et justifie les choix technologiques effectués pour le projet LITTLE JUICE, en alignement avec les besoins fonctionnels, les contraintes techniques, et les objectifs du client.
 
 
-## Interfaces et API
+## 2. Technologies et Justifications
+
+### Protocoles et Communication : MQTT
+- **Pourquoi ce choix ?**
+  - Protocole léger et optimisé pour les communications IoT.
+  - Approche "publish/subscribe" idéale pour la gestion des capteurs et des notifications.
+  - Compatible avec des environnements à faible bande passante et faible latence.
+- **Alternatives envisagées :**
+  - HTTP : Trop lourd pour des communications fréquentes.
+  - WebSocket : Complexité inutile pour ce projet.
+
+
+### Backend : Python
+- **Pourquoi ce choix ?**
+  - Écosystème riche avec des frameworks adaptés à notre besoin (Flask, FastAPI).
+  - Syntaxe intuitive, facilitant la collaboration et la productivité.
+  - Intégration native avec PostgreSQL et bibliothèques pour MQTT.
+- **Alternatives envisagées :**
+  - Node.js : Performant, mais demande une expertise avancée pour des tâches spécifiques.
+  - Java : Moins flexible pour un projet de courte durée.
+
+
+### Frontend et Mobile : Flutter
+- **Pourquoi ce choix ?**
+  - Solution unique pour développer des applications mobiles (Android, iOS) et web.
+  - Performances élevées grâce à la compilation native pour mobile et CanvasKit pour le web.
+  - Widgets natifs permettant une interface utilisateur cohérente et moderne.
+  - Simplifie la gestion des ressources et améliore la productivité grâce au "hot reload".
+- **Alternatives envisagées :**
+  - React Native : Moins performant sur Android et nécessite un "bridge" pour interagir avec les composants natifs.
+  - Kotlin/Java : Limité au développement Android natif, réduisant la flexibilité future.
+
+
+### Bases de Données : PostgreSQL
+- **Pourquoi ce choix ?**
+  - Base de données relationnelle robuste et évolutive.
+  - Gestion avancée des types de données et des relations complexes.
+  - Sécurité et performances adaptées à un projet de taille moyenne.
+- **Alternatives envisagées :**
+  - MySQL : Similaire, mais PostgreSQL offre un meilleur support pour les types avancés.
+  - MongoDB : Moins adapté pour des relations complexes entre entités.
+
+### Outils de Développement
+- **GitLab**
+  - Gestion des versions, des issues, et des pipelines CI/CD intégrés.
+  - Facilite la collaboration et assure la traçabilité des développements.
+- **Docker**
+  - Uniformisation des environnements de développement et de production.
+  - Simplifie le déploiement grâce à la conteneurisation.
+
+
+## 3. Interfaces et API
 
 ### Endpoints API Backend
 
@@ -43,14 +77,21 @@ Flutter est idéal pour ce projet grâce à sa productivité, ses performances e
 | alerts/notifications  | Notifications push                    |
 
 
-## Choix Techniques
+## 4. Synthèse
 
-### Technologies Utilisées
-- **MQTT** : Communication légère et efficace entre capteurs et serveur.
-- **REST API** : Interfaces pour les applications web et mobiles.
-- **Base de Données** : PostgreSQL pour un stockage structuré et évolutif.
+### Pertinence des Choix
+- Tous les choix technologiques sont alignés avec les besoins du projet : scalabilité, fiabilité, et simplicité.
+- L'utilisation de Flutter pour un développement unique des interfaces (web et mobile) optimise les ressources.
 
-### Justification
-1. **Scalabilité** : Architecture modulaire permettant une montée en charge.
-2. **Simplicité** : Utilisation de protocoles standardisés (REST, MQTT).
-3. **Performance** : PostgreSQL assure des requêtes rapides et fiables, même avec des volumes de données importants.
+### Facilité d'Adoption
+- Les technologies choisies (Python, Flutter, PostgreSQL) sont bien documentées et disposent d'une communauté active, facilitant leur maîtrise rapide par l'équipe.
+
+### Évolutivité
+- Les solutions proposées garantissent une capacité d'adaptation et d'ajout de nouvelles fonctionnalités sans complexité excessive.
+
+
+## 5. Annexe
+- [Documentation MQTT](https://mqtt.org)
+- [Guide PostgreSQL](https://www.postgresql.org/docs/)
+- [Documentation Flutter](https://flutter.dev/docs)
+- [GitLab CI/CD](https://docs.gitlab.com/ee/ci/)
