@@ -1,6 +1,6 @@
-# Cahier des Charges Professionnel
+# Cahier des charges LITTLE JUICE
 
-## 1. Présentation du Projet
+## 1. Présentation du projet
 
 ### Contexte
 Little Juice, une entreprise spécialisée dans la vente de jus de fruits, souhaite une solution logicielle complète pour :
@@ -15,13 +15,13 @@ Little Juice, une entreprise spécialisée dans la vente de jus de fruits, souha
 
 ## 2. Périmètre
 
-### Inclus dans le Périmètre
+### Inclus dans le périmètre
 - Suivi des stocks via des capteurs simulés.
 - Récupération et traitement des données météorologiques.
 - Notification des utilisateurs sur smartphone Android.
 - Développement d’une application web et mobile.
 
-### Hors Périmètre
+### Hors périmètre
 - Intégration avec des ERP existants.
 - Compatibilité iOS pour les notifications.
 
@@ -66,9 +66,9 @@ Little Juice, une entreprise spécialisée dans la vente de jus de fruits, souha
 
 
 
-## 5. Architecture Technique
+## 5. Architecture technique
 
-### Description des Entités
+### Description des entités
 1. **Smartphone Android** :
    - Réception des notifications push.
    - Consultation des données via une interface mobile.
@@ -80,7 +80,7 @@ Little Juice, une entreprise spécialisée dans la vente de jus de fruits, souha
 4. **Serveur de Notifications** :
    - Gestion des alertes et notifications push.
 
-### Diagramme de Flux (Référence)
+### Diagramme de flux (Référence)
 Un diagramme d'architecture détaillé sera annexé pour clarifier les interactions.
 
 
@@ -99,7 +99,7 @@ Un diagramme d'architecture détaillé sera annexé pour clarifier les interacti
 
 
 
-## 7. Critères de Réussite
+## 7. Critères de réussite
 
 - **Performance** : Rapidité des notifications (latence < 1s).
 - **Fiabilité** : Taux de disponibilité des services > 99%.
@@ -110,12 +110,12 @@ Un diagramme d'architecture détaillé sera annexé pour clarifier les interacti
 
 ## 8. Annexes
 
-### Références Techniques
+### Références techniques
 - [MQTT](https://mqtt.org)
 - [Open-Meteo API](https://open-meteo.com/en/docs)
 - [Ntfy Notifications](https://ntfy.sh)
 
-### API Utilisées
+### API utilisées
 - Open-Meteo pour les données météorologiques.
 - MQTT pour la communication des capteurs.
 
