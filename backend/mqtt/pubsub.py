@@ -1,10 +1,11 @@
 import paho.mqtt.client as mqtt
 import json
+import time
 
 # Charger la configuration MQTT
 CONFIG_PATH = "mqtt-config.json"
-with open(CONFIG_PATH, "r") as f:
-    config = json.load(f)
+with open(CONFIG_PATH, "r") as config_file:
+    config = json.load(config_file)
 
 MQTT_BROKER = config["host"]
 MQTT_PORT = config["port"]
@@ -18,23 +19,49 @@ def on_message(client, userdata, msg):
 # Configurer le client MQTT
 client = mqtt.Client()
 
-# Connecter au broker
-client.connect(MQTT_BROKER, MQTT_PORT)
+def connect_to_broker():
+    """
+    Connecte le client au broker MQTT.
+    """
+    try:
+        client.connect(MQTT_BROKER, MQTT_PORT)
+        print(f"Connecté au broker MQTT : {MQTT_BROKER}:{MQTT_PORT}")
+    except Exception as e:
+        print(f"Erreur lors de la connexion au broker MQTT : {e}")
 
-# S'abonner aux topics
-for topic in SUBSCRIBE_TOPICS:
-    client.subscribe(topic)
+# Souscription aux topics
+def subscribe_to_topics():
+    """
+    Souscrit aux topics définis dans la configuration.
+    """
+    for topic in SUBSCRIBE_TOPICS:
+        client.subscribe(topic)
+        print(f"Abonné au topic : {topic}")
+    client.on_message = on_message
 
-client.on_message = on_message
-
-# Publier des messages sur les topics
+# Publication sur les topics
 def publish_messages():
+    """
+    Publie des messages sur les topics définis dans la configuration.
+    """
     for topic in PUBLISH_TOPICS:
-        payload = f"Message pour {topic}"
-        client.publish(topic, payload)
-        print(f"Message publié sur {topic}: {payload}")
+        message = f"Message automatique pour {topic}"
+        client.publish(topic, message)
+        print(f"Message publié sur {topic}: {message}")
+        time.sleep(1)  # Simule un délai entre les publications
 
-# Lancer le client
 if __name__ == "__main__":
+    connect_to_broker()
+    subscribe_to_topics()
+    print("Client MQTT prêt. En attente des messages...")
+    
+    # Lancer la boucle pour recevoir les messages
+    client.loop_start()
+    
+    # Simuler la publication de messages
     publish_messages()
-    client.loop_forever()
+    
+    # Permet au client de rester actif
+    time.sleep(5)
+    client.loop_stop()
+    print("Terminé.")

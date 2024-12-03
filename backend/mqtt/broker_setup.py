@@ -3,7 +3,7 @@ import subprocess
 
 def start_mqtt_broker(config_path="mqtt-config.conf"):
     """
-    Démarre le broker MQTT Mosquitto avec le fichier de configuration donné.
+    Démarre le broker MQTT Mosquitto avec un fichier de configuration.
     """
     try:
         print(f"Démarrage de Mosquitto avec la configuration : {config_path}")
