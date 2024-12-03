@@ -4,7 +4,7 @@ import time
 
 # Charger la configuration MQTT
 CONFIG_PATH = "mqtt-config.json"
-with open(CONFIG_PATH, "r") as config_file:
+with open("mqtt-config.json", "r") as config_file:
     config = json.load(config_file)
 
 MQTT_BROKER = config["host"]
