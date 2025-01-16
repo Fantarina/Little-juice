@@ -1,11 +1,28 @@
 import sqlite3
 import paho.mqtt.client as mqtt
 import json
+import requests
 from datetime import datetime
 
 # Constants
 DB_PATH = "weather_data.db"  # SQLite database file
 CONFIG_FILE = "./mqtt-config.json"  # MQTT configuration file
+NTFY_SERVER = "https://ntfy.sh"  # Ntfy server URL
+NTFY_TOPIC = "weather_updates"  # Topic for weather notifications
+
+def send_ntfy_notification(topic, message, title="Notification"):
+    """Envoie une notification à ntfy."""
+    url = f"{NTFY_SERVER}/{topic}"
+    headers = {
+        "Title": title,
+        "Priority": "high"
+    }
+    response = requests.post(url, data=message, headers=headers)
+    if response.status_code == 200:
+        print(f"Notification envoyée au topic {topic}")
+    else:
+        print(f"Erreur lors de l'envoi : {response.status_code} - {response.text}")
+
 
 def load_config():
     """Loads MQTT configuration from the JSON file."""
@@ -78,7 +95,12 @@ def handle_message(message):
                 temp_diff = abs(entry["temperature"] - last_temp)
                 if temp_diff >= 3:
                     #### GESTION DES ALERTES ICI REMPLACER LE PRINT ####
-                    print(f"ALERT! Temperature variation detected at {entry['time']}: {temp_diff}°C")
+                    send_ntfy_notification(
+                        topic=NTFY_TOPIC,
+                        message=f"Temperature alert: predication variation by more than 3°C!",
+                        title="Forecast change"
+                    )
+        
         
         # Save the entry to the database
         save_to_database(entry)
