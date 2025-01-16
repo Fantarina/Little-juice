@@ -1,0 +1,14 @@
+# Ignore l'environnement virtuel
+/little-juice/
+
+# Ignore les bases de données locales
+*.db
+
+# Cache Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Dépendances installées
+/venv/
+/env/
