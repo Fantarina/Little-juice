@@ -1,0 +1,134 @@
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    display: flex;
+    height: 100vh;
+    color: #333;
+}
+
+aside {
+    background-color: #2c3e50;
+    color: white;
+    width: 200px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    position: fixed;
+    height: 100%;
+}
+
+aside h2 {
+    margin: 0;
+    font-size: 24px;
+    margin-bottom: 20px;
+}
+
+aside nav ul {
+    list-style: none;
+    padding: 0;
+    width: 100%;
+}
+
+aside nav ul li {
+    width: 100%;
+}
+
+aside nav ul li a {
+    color: white;
+    text-decoration: none;
+    padding: 10px;
+    display: block;
+    width: 100%;
+    border-radius: 4px;
+    margin-bottom: 10px;
+    transition: background-color 0.3s ease;
+}
+
+aside nav ul li a:hover {
+    background-color: #34495e;
+}
+
+aside nav ul li.active a {
+    background-color: #1abc9c;
+    font-weight: bold;
+}
+
+header {
+    background-color: #ecf0f1;
+    padding: 10px 30px;
+    margin-left: 250px;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: calc(100% - 250px);
+    box-shadow: 0px 2px 5px rgba(0, 0, 0, 0.1);
+    z-index: 10;
+}
+
+header .header-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+main {
+    margin-left: 250px;
+    padding: 20px;
+    margin-top: 90px;
+    width: calc(100% - 250px);
+    overflow-y: auto;
+}
+
+.card {
+    padding: 20px;
+    background-color: #f9f9f9;
+    border: 1px solid #ddd;
+    margin-bottom: 20px;
+    border-radius: 8px;
+    text-align: center;
+    box-shadow: 0px 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+.card h3 {
+    margin: 0;
+    margin-bottom: 10px;
+}
+
+canvas {
+    max-width: 100%;
+    margin-top: 20px;
+    border-radius: 8px;
+    box-shadow: 0px 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+    box-shadow: 0px 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+table th, table td {
+    border: 1px solid #ccc;
+    padding: 10px;
+    text-align: left;
+}
+
+table th {
+    background-color: #34495e;
+    color: white;
+}
+
+.overview {
+    display: flex;
+    justify-content: space-around;
+    margin-bottom: 2rem;
+}
+
+.overview .latest div {
+    background: #f9f9f9;
+    padding: 1rem;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}

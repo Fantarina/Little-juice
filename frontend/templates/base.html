@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <aside>
+        <h2>Little Juice</h2>
+        <nav>
+            <ul>
+                <li class="{% if request.endpoint == 'home' %}active{% endif %}">
+                    <a href="{{ url_for('home') }}"><i class="icon-home"></i> Home</a>
+                </li>
+                <li class="{% if request.endpoint == 'stock' %}active{% endif %}">
+                    <a href="{{ url_for('stock') }}"><i class="icon-stock"></i> Stock</a>
+                </li>
+                <li class="{% if request.endpoint == 'temperature' %}active{% endif %}">
+                    <a href="{{ url_for('temperature') }}"><i class="icon-temperature"></i> Temperature</a>
+                </li>
+            </ul>
+        </nav>
+    </aside>
+    <header>
+        <div class="header-content">
+            <h1>Dashboard</h1>
+        </div>
+    </header>
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+    <script>
+
+    </script>
+</body>
+</html>

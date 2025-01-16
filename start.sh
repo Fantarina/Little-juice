@@ -20,5 +20,9 @@ python3 ./backend/storage/fetch_storage.py &
 echo "Starting weather fetch..."
 python3 ./backend/weather/fetch_weather.py &
 
+# Start the web application
+echo "Starting flask app..."
+python3 frontend/app.py &
+
 # The script ends, allowing the background tasks to run indefinitely
 echo "All tasks are now running in the background."

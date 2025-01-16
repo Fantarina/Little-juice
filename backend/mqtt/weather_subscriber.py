@@ -5,7 +5,7 @@ from datetime import datetime
 
 # Constants
 DB_PATH = "weather_data.db"  # SQLite database file
-CONFIG_FILE = "/home/lse/Documents/little-juice/backend/mqtt/mqtt-config.json"  # MQTT configuration file
+CONFIG_FILE = "./mqtt-config.json"  # MQTT configuration file
 
 def load_config():
     """Loads MQTT configuration from the JSON file."""

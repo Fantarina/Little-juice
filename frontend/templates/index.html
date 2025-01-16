@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block content %}
+<section>
+    <h2>Home Overview</h2>
+    <div class="card">
+        <h3>Latest Stock</h3>
+        <p>Time: {{ stock[0] }}</p>
+        <p>Quantity: {{ stock[1] }} units</p>
+    </div>
+    <div class="card">
+        <h3>Latest Temperature</h3>
+        <p>Time: {{ weather[0] }}</p>
+        <p>Temperature: {{ weather[1] }} °C</p>
+    </div>
+</section>
+
+<section>
+    <h2>Combined Stock and Temperature Graph</h2>
+    <div id="stock-data" style="display: none;">{{ stock_data | tojson }}</div>
+    <div id="weather-data" style="display: none;">{{ weather_data | tojson }}</div>
+    <canvas id="combined-chart" width="400" height="200"></canvas>
+</section>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const stockRawData = JSON.parse(document.getElementById('stock-data').textContent);
+        const weatherRawData = JSON.parse(document.getElementById('weather-data').textContent);
+
+        // Prepare data for the graph
+        const stockLabels = stockRawData.map(row => new Date(row[0]).toLocaleString());
+        const stockValues = stockRawData.map(row => row[1]);
+
+        const weatherLabels = weatherRawData.map(row => new Date(row[0]).toLocaleString());
+        const weatherValues = weatherRawData.map(row => row[1]);
+
+        const combinedLabels = [...new Set([...stockLabels, ...weatherLabels])].sort(
+            (a, b) => new Date(a) - new Date(b)
+        );
+
+        const stockDataForGraph = combinedLabels.map(label => {
+            const index = stockLabels.indexOf(label);
+            return index !== -1 ? stockValues[index] : null;
+        });
+
+        const weatherDataForGraph = combinedLabels.map(label => {
+            const index = weatherLabels.indexOf(label);
+            return index !== -1 ? weatherValues[index] : null;
+        });
+
+        const ctx = document.getElementById('combined-chart').getContext('2d');
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: combinedLabels,
+                datasets: [
+                    {
+                        label: 'Stock',
+                        data: stockDataForGraph,
+                        backgroundColor: 'rgba(54, 162, 235, 0.2)',
+                        borderColor: 'rgba(54, 162, 235, 1)',
+                        borderWidth: 1,
+                    },
+                    {
+                        label: 'Temperature',
+                        data: weatherDataForGraph,
+                        type: 'line',
+                        borderColor: 'rgba(255, 99, 132, 1)',
+                        backgroundColor: 'rgba(255, 99, 132, 0.2)',
+                        borderWidth: 2,
+                    },
+                ],
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        display: true,
+                        position: 'top',
+                    },
+                },
+                scales: {
+                    x: {
+                        title: {
+                            display: true,
+                            text: 'Time',
+                        },
+                        ticks: {
+                            autoSkip: true, 
+                            maxTicksLimit: 10, 
+                        },
+                    },
+                    y: {
+                        title: {
+                            display: true,
+                            text: 'Values',
+                        },
+                        beginAtZero: true,
+                    },
+                },
+            },
+        });
+    });
+</script>
+{% endblock %}

@@ -8,6 +8,21 @@ URL = "https://api.open-meteo.com/v1/forecast?latitude=-21.341515&longitude=55.4
 BROKER = "localhost"  # MQTT broker address
 TOPIC = "weather/temperature"
 DELAY = 3600  # 1 hour in seconds
+NTFY_SERVER = "https://ntfy.sh"
+NTFY_TOPIC = "weather_updates"  # Sujet pour les notifications météo
+
+def send_ntfy_notification(topic, message, title="Notification"):
+    """Envoie une notification à ntfy."""
+    url = f"{NTFY_SERVER}/{topic}"
+    headers = {
+        "Title": title,
+        "Priority": "high"
+    }
+    response = requests.post(url, data=message, headers=headers)
+    if response.status_code == 200:
+        print(f"Notification envoyée au topic {topic}")
+    else:
+        print(f"Erreur lors de l'envoi : {response.status_code} - {response.text}")
 
 def fetch_weather_data():
     """Fetches weather data from the Open-Meteo API."""
@@ -29,9 +44,20 @@ def parse_weather_data(weather_data):
         print(f"Error parsing weather data: {e}")
         return []
 
+def check_weather_and_notify(temp):
+    """Vérifie si la température dépasse un seuil et envoie une notification."""
+    if temp > 30:
+        send_ntfy_notification(
+            topic=NTFY_TOPIC,
+            message=f"Temperature alert: {temp}°C recorded!",
+            title="Heat Alert"
+        )
+
 def publish_weather_data(client, data):
     """Publishes weather data to the MQTT topic."""
     for entry in data:
+        temperature = entry["temperature"]
+        check_weather_and_notify(temperature)  # Vérification et notification
         message = json.dumps(entry)
         client.publish(TOPIC, message)
         print(f"Published: {message}")
@@ -52,7 +78,6 @@ def main():
         else:
             print("Failed to fetch weather data.")
         
-        # Wait for 1 hour
         print(f"Waiting for {DELAY // 60} minutes before the next fetch...")
         time.sleep(DELAY)
 

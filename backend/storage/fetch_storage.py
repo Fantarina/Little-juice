@@ -1,85 +1,96 @@
-import requests
+import sqlite3
 import paho.mqtt.client as mqtt
 import json
-import time
+import requests  # For sending Ntfy notifications
+from datetime import datetime
 
 # Constants
-URL = "https://api.open-meteo.com/v1/forecast?latitude=-21.341515&longitude=55.489028&hourly=temperature_2m"
+DB_PATH = "storage_data.db"  # SQLite database file
 BROKER = "localhost"  # MQTT broker address
-TOPIC = "weather/temperature"
-DELAY = 3600  # 1 hour in seconds
+TOPIC = "storage/quantity"
+STOCK_THRESHOLD = 0.3  # 30% of total capacity (1000) -> 300 units
 NTFY_SERVER = "https://ntfy.sh"
-NTFY_TOPIC = "weather_updates"  # Sujet pour les notifications météo
+NTFY_TOPIC = "storage_alerts"
+NTFY_TITLE = "Stock Alert"
 
-def send_ntfy_notification(topic, message, title="Notification"):
-    """Envoie une notification à ntfy."""
-    url = f"{NTFY_SERVER}/{topic}"
-    headers = {
-        "Title": title,
-        "Priority": "high"
-    }
-    response = requests.post(url, data=message, headers=headers)
-    if response.status_code == 200:
-        print(f"Notification envoyée au topic {topic}")
-    else:
-        print(f"Erreur lors de l'envoi : {response.status_code} - {response.text}")
-
-def fetch_weather_data():
-    """Fetches weather data from the Open-Meteo API."""
-    try:
-        response = requests.get(URL)
-        response.raise_for_status()
-        return response.json()
-    except Exception as e:
-        print(f"Error fetching weather data: {e}")
-        return None
-
-def parse_weather_data(weather_data):
-    """Parses hourly weather data into a list of {time, temperature} pairs."""
-    try:
-        times = weather_data["hourly"]["time"]
-        temperatures = weather_data["hourly"]["temperature_2m"]
-        return [{"time": t, "temperature": temp} for t, temp in zip(times, temperatures)]
-    except KeyError as e:
-        print(f"Error parsing weather data: {e}")
-        return []
-
-def check_weather_and_notify(temp):
-    """Vérifie si la température dépasse un seuil et envoie une notification."""
-    if temp > 30:
-        send_ntfy_notification(
-            topic=NTFY_TOPIC,
-            message=f"Temperature alert: {temp}°C recorded!",
-            title="Heat Alert"
+def setup_database():
+    """Creates the SQLite database and storage table if not exists."""
+    conn = sqlite3.connect(DB_PATH)
+    cursor = conn.cursor()
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS storage (
+            time TEXT PRIMARY KEY,
+            quantity REAL
         )
+    """)
+    conn.commit()
+    conn.close()
 
-def publish_weather_data(client, data):
-    """Publishes weather data to the MQTT topic."""
-    for entry in data:
-        temperature = entry["temperature"]
-        check_weather_and_notify(temperature)  # Vérification et notification
-        message = json.dumps(entry)
-        client.publish(TOPIC, message)
-        print(f"Published: {message}")
+def save_to_database(entry):
+    """Saves a single stock entry to the SQLite database."""
+    conn = sqlite3.connect(DB_PATH)
+    cursor = conn.cursor()
+    try:
+        cursor.execute("""
+            INSERT OR IGNORE INTO storage (time, quantity) 
+            VALUES (?, ?)
+        """, (entry["time"], entry["quantity"]))
+        conn.commit()
+    except Exception as e:
+        print(f"Error saving to database: {e}")
+    finally:
+        conn.close()
+
+def send_ntfy_notification(message):
+    """Sends a notification using Ntfy."""
+    try:
+        requests.post(
+            f"{NTFY_SERVER}/{NTFY_TOPIC}",
+            data=message,
+            headers={"Title": NTFY_TITLE}
+        )
+        print(f"Ntfy notification sent: {message}")
+    except Exception as e:
+        print(f"Error sending Ntfy notification: {e}")
+
+def check_stock_level(quantity):
+    """Checks if the stock level is below the threshold and sends a notification."""
+    if quantity < (STOCK_THRESHOLD * 1000):  # 30% of total capacity (1000)
+        alert_message = f"ALERT! Stock level is critically low: {quantity} units"
+        print(alert_message)
+        send_ntfy_notification(alert_message)
+
+def handle_message(message):
+    """Processes incoming MQTT messages."""
+    try:
+        entry = json.loads(message.payload.decode())
+        print(f"Received: {entry}")
+
+        # Save the entry to the database
+        save_to_database(entry)
+
+        # Check if the stock level is below the threshold
+        check_stock_level(entry["quantity"])
+
+    except Exception as e:
+        print(f"Error processing message: {e}")
+
+def on_message(client, userdata, message):
+    """Callback for incoming MQTT messages."""
+    handle_message(message)
 
 def main():
-    client = mqtt.Client(protocol=mqtt.MQTTv311)
+    setup_database()
+
+    client = mqtt.Client()
+    client.on_message = on_message
     client.connect(BROKER)
 
-    while True:
-        print("Fetching weather data...")
-        weather_data = fetch_weather_data()
-        if weather_data:
-            parsed_data = parse_weather_data(weather_data)
-            if parsed_data:
-                publish_weather_data(client, parsed_data)
-            else:
-                print("No data to process.")
-        else:
-            print("Failed to fetch weather data.")
-        
-        print(f"Waiting for {DELAY // 60} minutes before the next fetch...")
-        time.sleep(DELAY)
+    # Subscribe to the "storage/quantity" topic
+    client.subscribe(TOPIC)
+
+    print("Listening for stock updates...")
+    client.loop_forever()
 
 if __name__ == "__main__":
     main()

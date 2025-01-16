@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block content %}
+<section>
+    <h2>Stock Overview</h2>
+    <div id="stock-data" style="display: none;">{{ data | tojson }}</div>
+    <canvas id="stock-chart" width="400" height="200"></canvas>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Time</th>
+                <th>Quantity</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in data %}
+            <tr>
+                <td>{{ row[0] }}</td>
+                <td>{{ row[1] }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+</section>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const rawData = JSON.parse(document.getElementById('stock-data').textContent);
+        const labels = rawData.map(row => new Date(row[0]).toLocaleString());
+        const data = rawData.map(row => row[1]);
+
+        const ctx = document.getElementById('stock-chart').getContext('2d');
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Stock Quantity Over Time',
+                    data: data,
+                    borderColor: 'rgba(75, 192, 192, 1)',
+                    backgroundColor: 'rgba(75, 192, 192, 0.2)',
+                    borderWidth: 1,
+                }],
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        display: true,
+                        position: 'top',
+                    },
+                },
+                scales: {
+                    x: {
+                        title: {
+                            display: true,
+                            text: 'Time',
+                        },
+                        ticks: {
+                            autoSkip: true, 
+                            maxTicksLimit: 10, 
+                        },
+                    },
+                    y: {
+                        title: {
+                            display: true,
+                            text: 'Quantity',
+                        },
+                        beginAtZero: true,
+                    },
+                },
+            },
+        });
+    });
+</script>
+{% endblock %}
