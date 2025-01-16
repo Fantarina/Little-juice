@@ -64,7 +64,7 @@ def on_message(client, userdata, message):
 def main():
     setup_database()
 
-    client = mqtt.Client()
+    client = mqtt.Client(protocol=mqtt.MQTTv311)
     client.on_message = on_message
     client.connect(BROKER)
 

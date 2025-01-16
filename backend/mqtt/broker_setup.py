@@ -1,7 +1,7 @@
 import os
 import subprocess
 
-def start_mqtt_broker(config_path="mqtt-config.conf"):
+def start_mqtt_broker(config_path="/home/lse/Documents/little-juice/backend/mqtt/mqtt-config.conf"):
     """
     Démarre le broker MQTT Mosquitto avec un fichier de configuration.
     """

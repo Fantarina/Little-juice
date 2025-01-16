@@ -37,7 +37,7 @@ def publish_weather_data(client, data):
         print(f"Published: {message}")
 
 def main():
-    client = mqtt.Client()
+    client = mqtt.Client(protocol=mqtt.MQTTv311)
     client.connect(BROKER)
 
     while True:

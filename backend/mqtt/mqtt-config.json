@@ -1,8 +1,5 @@
 {
-  "broker": "localhost",
-  "port": 1883,
-  "topics": {
-      "weather": "weather/temperature",
-      "storage": "storage/quantity"
-  }
+  "broker_address": "127.0.0.1",
+  "broker_port": 1883,
+  "topics": ["weather", "storage"]
 }

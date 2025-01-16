@@ -1,62 +1,85 @@
-import random
-import time
-import json
+import requests
 import paho.mqtt.client as mqtt
-from datetime import datetime
+import json
+import time
 
 # Constants
-DB_PATH = "weather_data.db"  # SQLite database file
+URL = "https://api.open-meteo.com/v1/forecast?latitude=-21.341515&longitude=55.489028&hourly=temperature_2m"
 BROKER = "localhost"  # MQTT broker address
-PORT = 1883  # MQTT port
-TOPIC = "storage/quantity"  # MQTT topic
-RESTOCK_THRESHOLD = 1000  # Full capacity
-MIN_DECREASE_RATE = 0  # Minimum amount to decrease in each cycle (can be 0)
-MAX_DECREASE_RATE = 50  # Maximum amount to decrease in each cycle
+TOPIC = "weather/temperature"
+DELAY = 3600  # 1 hour in seconds
+NTFY_SERVER = "https://ntfy.sh"
+NTFY_TOPIC = "weather_updates"  # Sujet pour les notifications météo
 
-def simulate_storage_level(current_quantity):
-    """Simulates the fluctuation in storage with randomness in decrease and occasional restocking."""
-    if current_quantity > 0:
-        # Randomly decide whether to decrease or not (MIN_DECREASE_RATE could be 0)
-        decrease_amount = random.randint(MIN_DECREASE_RATE, MAX_DECREASE_RATE)
-        
-        # If decrease_amount is 0, the quantity stays the same
-        new_quantity = current_quantity - decrease_amount
-
-        if new_quantity < 0:
-            new_quantity = 0
+def send_ntfy_notification(topic, message, title="Notification"):
+    """Envoie une notification à ntfy."""
+    url = f"{NTFY_SERVER}/{topic}"
+    headers = {
+        "Title": title,
+        "Priority": "high"
+    }
+    response = requests.post(url, data=message, headers=headers)
+    if response.status_code == 200:
+        print(f"Notification envoyée au topic {topic}")
     else:
-        new_quantity = 0
+        print(f"Erreur lors de l'envoi : {response.status_code} - {response.text}")
 
-    # Occasionally restock the storage back to full capacity
-    if random.random() < 0.1:  # 10% chance to restock
-        new_quantity = RESTOCK_THRESHOLD
+def fetch_weather_data():
+    """Fetches weather data from the Open-Meteo API."""
+    try:
+        response = requests.get(URL)
+        response.raise_for_status()
+        return response.json()
+    except Exception as e:
+        print(f"Error fetching weather data: {e}")
+        return None
 
-    return new_quantity
+def parse_weather_data(weather_data):
+    """Parses hourly weather data into a list of {time, temperature} pairs."""
+    try:
+        times = weather_data["hourly"]["time"]
+        temperatures = weather_data["hourly"]["temperature_2m"]
+        return [{"time": t, "temperature": temp} for t, temp in zip(times, temperatures)]
+    except KeyError as e:
+        print(f"Error parsing weather data: {e}")
+        return []
 
-def publish_storage_quantity():
-    """Publishes the current storage quantity to MQTT."""
-    # Start with a random quantity
-    storage_quantity = random.randint(500, 1000)  # Starting with a random value between 500 and 1000
+def check_weather_and_notify(temp):
+    """Vérifie si la température dépasse un seuil et envoie une notification."""
+    if temp > 30:
+        send_ntfy_notification(
+            topic=NTFY_TOPIC,
+            message=f"Temperature alert: {temp}°C recorded!",
+            title="Heat Alert"
+        )
 
-    client = mqtt.Client()
-    client.connect(BROKER, PORT)
-
-    while True:
-        # Simulate a fluctuation
-        storage_quantity = simulate_storage_level(storage_quantity)
-
-        # Prepare the message with timestamp and current storage quantity
-        message = {
-            "time": datetime.now().isoformat(),
-            "quantity": storage_quantity
-        }
-
-        # Publish the message to the "storage/quantity" topic
-        client.publish(TOPIC, json.dumps(message))
+def publish_weather_data(client, data):
+    """Publishes weather data to the MQTT topic."""
+    for entry in data:
+        temperature = entry["temperature"]
+        check_weather_and_notify(temperature)  # Vérification et notification
+        message = json.dumps(entry)
+        client.publish(TOPIC, message)
         print(f"Published: {message}")
 
-        # Wait for 30 minutes before sending the next update
-        time.sleep(30 * 60)  # 30 minutes
+def main():
+    client = mqtt.Client(protocol=mqtt.MQTTv311)
+    client.connect(BROKER)
+
+    while True:
+        print("Fetching weather data...")
+        weather_data = fetch_weather_data()
+        if weather_data:
+            parsed_data = parse_weather_data(weather_data)
+            if parsed_data:
+                publish_weather_data(client, parsed_data)
+            else:
+                print("No data to process.")
+        else:
+            print("Failed to fetch weather data.")
+        
+        print(f"Waiting for {DELAY // 60} minutes before the next fetch...")
+        time.sleep(DELAY)
 
 if __name__ == "__main__":
-    publish_storage_quantity()
+    main()

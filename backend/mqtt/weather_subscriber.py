@@ -5,7 +5,7 @@ from datetime import datetime
 
 # Constants
 DB_PATH = "weather_data.db"  # SQLite database file
-CONFIG_FILE = "mqtt-config.json"  # MQTT configuration file
+CONFIG_FILE = "/home/lse/Documents/little-juice/backend/mqtt/mqtt-config.json"  # MQTT configuration file
 
 def load_config():
     """Loads MQTT configuration from the JSON file."""
@@ -100,7 +100,7 @@ def main():
 
     setup_database()
 
-    client = mqtt.Client()
+    client = mqtt.Client(protocol=mqtt.MQTTv311)
     client.on_message = on_message
     client.connect(broker)
     client.subscribe(topic)
