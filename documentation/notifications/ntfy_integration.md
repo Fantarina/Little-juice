@@ -35,10 +35,10 @@ def check_weather_and_notify(temp):
 ## **4. Capture d’écran**
 
 
-- **Notification de stock :**
-  ![Exemple de notification de stock](chemin/vers/image_stock.png)
+**Notification de stock :**
+  ![Exemple de notification de stock](./img/IMG_0587.jpeg)
 
-- **Notification météo :**
-  ![Exemple de notification météo](chemin/vers/image_weather.png)
+**Notification météo :**
+  ![Exemple de notification météo](./img/IMG_0583.jpeg)
 
 
