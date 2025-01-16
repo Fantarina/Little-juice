@@ -37,10 +37,16 @@ def fetch_weather_data():
 def parse_weather_data(weather_data):
     """Parses hourly weather data into a list of {time, temperature} pairs."""
     try:
-        times = weather_data["hourly"]["time"]
-        temperatures = weather_data["hourly"]["temperature_2m"]
+        hourly_data = weather_data.get("hourly", {})
+        times = hourly_data.get("time", [])
+        temperatures = hourly_data.get("temperature_2m", [])
+        
+        if not times or not temperatures:
+            print("Error: Missing 'time' or 'temperature_2m' in weather data.")
+            return []
+        
         return [{"time": t, "temperature": temp} for t, temp in zip(times, temperatures)]
-    except KeyError as e:
+    except Exception as e:
         print(f"Error parsing weather data: {e}")
         return []
 
