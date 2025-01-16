@@ -4,8 +4,8 @@ import sqlite3
 app = Flask(__name__)
 
 # Paths to the database files
-DB_STORAGE = "/home/lse/Documents/little-juice/backend/mqtt/storage_data.db"
-DB_WEATHER = "/home/lse/Documents/little-juice/backend/mqtt/weather_data.db"
+DB_STORAGE = "../backend/mqtt/storage_data.db"
+DB_WEATHER = "../backend/mqtt/weather_data.db"
 
 
 @app.route('/')
