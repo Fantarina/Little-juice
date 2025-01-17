@@ -1,6 +1,7 @@
 import sqlite3
 import paho.mqtt.client as mqtt
 import json
+import requests
 from datetime import datetime
 
 # Constants
@@ -8,6 +9,24 @@ DB_PATH = "storage_data.db"  # SQLite database file
 BROKER = "localhost"  # MQTT broker address
 TOPIC = "storage/quantity"
 STOCK_THRESHOLD = 0.3  # 30% of total capacity (1000) -> 300 units
+NTFY_SERVER = "https://ntfy.sh"
+NTFY_TOPIC = "storage_alerts"
+NTFY_TITLE = "Stock Alert"
+
+def send_ntfy_notification(message):
+    """Sends a notification using Ntfy."""
+    try:
+        requests.post(
+            f"{NTFY_SERVER}/{NTFY_TOPIC}",
+            data=message,
+            headers={"Title": NTFY_TITLE}
+        )
+        print(f"Ntfy notification sent: {message}")
+    except Exception as e:
+        print(f"Error sending Ntfy notification: {e}")
+
+
+
 
 def setup_database():
     """Creates the SQLite database and storage table if not exists."""
@@ -38,9 +57,11 @@ def save_to_database(entry):
         conn.close()
 
 def check_stock_level(quantity):
-    """Checks if the stock level is below the threshold."""
+    """Checks if the stock level is below the threshold and sends a notification."""
     if quantity < (STOCK_THRESHOLD * 1000):  # 30% of total capacity (1000)
-        print(f"ALERT! Stock level is below 30%: {quantity} units")
+        alert_message = f"ALERT! Stock level is critically low: {quantity} units"
+        print(alert_message)
+        send_ntfy_notification(alert_message)
 
 def handle_message(message):
     """Processes incoming MQTT messages."""
