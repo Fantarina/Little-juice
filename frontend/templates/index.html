@@ -35,6 +35,16 @@ document.addEventListener('DOMContentLoaded', () => {
     const weatherLabels = weatherRawData.map(row => normalizeDate(row[0]));
     const weatherValues = weatherRawData.map(row => row[1]);
 
+    // Normalize data (min-max normalization)
+    const normalizeData = (data) => {
+        const min = Math.min(...data);
+        const max = Math.max(...data);
+        return data.map(value => (value - min) / (max - min));  // Normalize between 0 and 1
+    };
+
+    const normalizedStockValues = normalizeData(stockValues);
+    const normalizedWeatherValues = normalizeData(weatherValues);
+
     // Combine and sort all unique labels
     const combinedLabels = [...new Set([...stockLabels, ...weatherLabels])].sort(
         (a, b) => new Date(a) - new Date(b)
@@ -43,12 +53,12 @@ document.addEventListener('DOMContentLoaded', () => {
     // Map combined labels to stock and weather data
     const stockDataForGraph = combinedLabels.map(label => {
         const index = stockLabels.indexOf(label);
-        return index !== -1 ? stockValues[index] : null;
+        return index !== -1 ? normalizedStockValues[index] : null;
     });
 
     const weatherDataForGraph = combinedLabels.map(label => {
         const index = weatherLabels.indexOf(label);
-        return index !== -1 ? weatherValues[index] : null;
+        return index !== -1 ? normalizedWeatherValues[index] : null;
     });
 
     // Create the chart
@@ -64,6 +74,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     backgroundColor: 'rgba(54, 162, 235, 0.2)',
                     borderColor: 'rgba(54, 162, 235, 1)',
                     borderWidth: 1,
+                    yAxisID: 'y1', // Use the first y-axis for stock data
                 },
                 {
                     label: 'Temperature',
@@ -72,6 +83,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     borderColor: 'rgba(255, 99, 132, 1)',
                     backgroundColor: 'rgba(255, 99, 132, 0.2)',
                     borderWidth: 2,
+                    yAxisID: 'y2', // Use the second y-axis for temperature data
                 },
             ],
         },
@@ -94,12 +106,20 @@ document.addEventListener('DOMContentLoaded', () => {
                         maxTicksLimit: 10, 
                     },
                 },
-                y: {
+                y1: {
                     title: {
                         display: true,
-                        text: 'Values',
+                        text: 'Stock Values',
                     },
                     beginAtZero: true,
+                },
+                y2: {
+                    title: {
+                        display: true,
+                        text: 'Temperature (Normalized)',
+                    },
+                    beginAtZero: true,
+                    position: 'right', // Position the second y-axis on the right
                 },
             },
         },
