@@ -22,83 +22,89 @@
 </section>
 
 <script>
-    document.addEventListener('DOMContentLoaded', () => {
-        const stockRawData = JSON.parse(document.getElementById('stock-data').textContent);
-        const weatherRawData = JSON.parse(document.getElementById('weather-data').textContent);
+document.addEventListener('DOMContentLoaded', () => {
+    const stockRawData = JSON.parse(document.getElementById('stock-data').textContent);
+    const weatherRawData = JSON.parse(document.getElementById('weather-data').textContent);
 
-        // Prepare data for the graph
-        const stockLabels = stockRawData.map(row => new Date(row[0]).toLocaleString());
-        const stockValues = stockRawData.map(row => row[1]);
+    // Normalize and prepare data for the graph
+    const normalizeDate = dateStr => new Date(dateStr).toISOString();
 
-        const weatherLabels = weatherRawData.map(row => new Date(row[0]).toLocaleString());
-        const weatherValues = weatherRawData.map(row => row[1]);
+    const stockLabels = stockRawData.map(row => normalizeDate(row[0]));
+    const stockValues = stockRawData.map(row => row[1]);
 
-        const combinedLabels = [...new Set([...stockLabels, ...weatherLabels])].sort(
-            (a, b) => new Date(a) - new Date(b)
-        );
+    const weatherLabels = weatherRawData.map(row => normalizeDate(row[0]));
+    const weatherValues = weatherRawData.map(row => row[1]);
 
-        const stockDataForGraph = combinedLabels.map(label => {
-            const index = stockLabels.indexOf(label);
-            return index !== -1 ? stockValues[index] : null;
-        });
+    // Combine and sort all unique labels
+    const combinedLabels = [...new Set([...stockLabels, ...weatherLabels])].sort(
+        (a, b) => new Date(a) - new Date(b)
+    );
 
-        const weatherDataForGraph = combinedLabels.map(label => {
-            const index = weatherLabels.indexOf(label);
-            return index !== -1 ? weatherValues[index] : null;
-        });
-
-        const ctx = document.getElementById('combined-chart').getContext('2d');
-        new Chart(ctx, {
-            type: 'bar',
-            data: {
-                labels: combinedLabels,
-                datasets: [
-                    {
-                        label: 'Stock',
-                        data: stockDataForGraph,
-                        backgroundColor: 'rgba(54, 162, 235, 0.2)',
-                        borderColor: 'rgba(54, 162, 235, 1)',
-                        borderWidth: 1,
-                    },
-                    {
-                        label: 'Temperature',
-                        data: weatherDataForGraph,
-                        type: 'line',
-                        borderColor: 'rgba(255, 99, 132, 1)',
-                        backgroundColor: 'rgba(255, 99, 132, 0.2)',
-                        borderWidth: 2,
-                    },
-                ],
-            },
-            options: {
-                responsive: true,
-                plugins: {
-                    legend: {
-                        display: true,
-                        position: 'top',
-                    },
-                },
-                scales: {
-                    x: {
-                        title: {
-                            display: true,
-                            text: 'Time',
-                        },
-                        ticks: {
-                            autoSkip: true, 
-                            maxTicksLimit: 10, 
-                        },
-                    },
-                    y: {
-                        title: {
-                            display: true,
-                            text: 'Values',
-                        },
-                        beginAtZero: true,
-                    },
-                },
-            },
-        });
+    // Map combined labels to stock and weather data
+    const stockDataForGraph = combinedLabels.map(label => {
+        const index = stockLabels.indexOf(label);
+        return index !== -1 ? stockValues[index] : null;
     });
+
+    const weatherDataForGraph = combinedLabels.map(label => {
+        const index = weatherLabels.indexOf(label);
+        return index !== -1 ? weatherValues[index] : null;
+    });
+
+    // Create the chart
+    const ctx = document.getElementById('combined-chart').getContext('2d');
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: combinedLabels,
+            datasets: [
+                {
+                    label: 'Stock',
+                    data: stockDataForGraph,
+                    backgroundColor: 'rgba(54, 162, 235, 0.2)',
+                    borderColor: 'rgba(54, 162, 235, 1)',
+                    borderWidth: 1,
+                },
+                {
+                    label: 'Temperature',
+                    data: weatherDataForGraph,
+                    type: 'line',
+                    borderColor: 'rgba(255, 99, 132, 1)',
+                    backgroundColor: 'rgba(255, 99, 132, 0.2)',
+                    borderWidth: 2,
+                },
+            ],
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    display: true,
+                    position: 'top',
+                },
+            },
+            scales: {
+                x: {
+                    title: {
+                        display: true,
+                        text: 'Time',
+                    },
+                    ticks: {
+                        autoSkip: true, 
+                        maxTicksLimit: 10, 
+                    },
+                },
+                y: {
+                    title: {
+                        display: true,
+                        text: 'Values',
+                    },
+                    beginAtZero: true,
+                },
+            },
+        },
+    });
+});
+
 </script>
 {% endblock %}
